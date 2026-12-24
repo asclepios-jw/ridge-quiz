@@ -19,7 +19,7 @@ header h1{font:400 20px/1.3 Batang,serif;margin:0}
 header{align-items:center}
 header div{display:flex;align-items:center;gap:10px;color:var(--soft)}
 #count{margin:0;min-width:4.6em;text-align:right;white-space:nowrap}
-#size{font:400 16px/1.2 Body,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 8px}
+#size{max-width:100%;font:400 16px/1.2 Body,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 8px}
 #pic{flex:1 1 auto;display:flex;align-items:flex-end;min-height:clamp(150px,34vh,420px);margin-top:12px}
 #pic svg{display:block;width:100%;height:auto;max-height:62vh;overflow:hidden}
 #pic path{fill:none;stroke:var(--ink);stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -81,7 +81,7 @@ dialog::backdrop{background:#000c}
 </head>
 <body>
 <main id="app">
-<header><h1>능선 맞히기</h1><div><label for="size">한 판</label><select id="size"><option value="10">10문제</option><option value="20">20문제</option><option value="50">50문제</option><option value="100">100문제 전부</option></select><p id="count"></p></div></header>
+<header><h1>능선 맞히기</h1><div><label for="size">한 판</label><select id="size"><option value="easy-10">쉬움 10문제</option><option value="easy-30">쉬움 30문제</option><option value="all-10">전체 10문제</option><option value="all-20">전체 20문제</option><option value="all-50">전체 50문제</option><option value="all-100">전체 100문제</option></select><p id="count"></p></div></header>
 <div id="pic"></div>
 <section id="low">
  <div id="ask"><h2 id="q" tabindex="-1">어느 산일까요?</h2><p id="sub"></p><div id="pick"></div></div>
@@ -92,7 +92,7 @@ dialog::backdrop{background:#000c}
  </div>
  <div id="end" hidden><h2 id="score" tabindex="-1"></h2><p class="soft" id="endsay"></p><ul id="list"></ul><div class="act"><button id="again" class="go">다시 풀기</button></div></div>
 </section>
-<footer><p>능선은 지형 자료로 계산한 것으로, 가로와 세로 비율은 실제와 같습니다. 나무와 건물이 섞인 30m 간격 자료라 바위 봉우리는 실제보다 뭉툭합니다. 산 높이는 산림청 100대 명산 기준입니다. 지형 Copernicus DEM, 봉우리와 장소 위치 © OpenStreetMap contributors, 윤곽 Natural Earth. <a id="lic" href="LICENSES.txt">자료 출처와 이용 조건</a></p></footer>
+<footer><p>능선은 지형 자료로 계산한 것으로, 가로와 세로 비율은 실제와 같습니다. 나무와 건물이 섞인 30m 간격 자료라 바위 봉우리는 실제보다 뭉툭합니다. 산 높이는 산림청 100대 명산 기준입니다. '쉬움'은 100곳 가운데 위키백과에서 많이 찾아본 30곳입니다. 지형 Copernicus DEM, 봉우리와 장소 위치 © OpenStreetMap contributors, 윤곽 Natural Earth. <a id="lic" href="LICENSES.txt">자료 출처와 이용 조건</a></p></footer>
 </main>
 <dialog id="box" aria-label="자세히 보기"><button id="close">닫기</button><div id="body"></div></dialog>
 <script src="ridges.js"></script>

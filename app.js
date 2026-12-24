@@ -83,7 +83,10 @@ function end() {
   }));
   $('score').focus({ preventScroll: true }); scrollTo(0, 0);
 }
-function start() { game = Quiz.round(RIDGES, Math.min(+$('size').value, RIDGES.length)); at = 0; ask(); }
+function start() {
+  const [kind, n] = $('size').value.split('-'), pool = kind === 'easy' ? RIDGES.filter(r => r.easy) : RIDGES;
+  game = Quiz.round(pool, Math.min(+n, pool.length)); at = 0; ask();
+}
 
 // 포스터 (3:4)
 function poster(r) {
@@ -134,5 +137,5 @@ $('lic').onclick = async e => {
 addEventListener('keydown', e => { if (!$('ask').hidden && !$('box').open && !e.repeat && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) $('pick').children[e.key - 1].click(); });
 let width = 0; new ResizeObserver(() => { const w = $('pic').clientWidth; if (w && w !== width && game && at < game.length) { width = w; draw(game[at].r, done); $('pic').classList.remove('draw'); } }).observe($('pic'));
 start(); width = $('pic').clientWidth;
-window.__quiz = { get game() { return game; }, poster, go: (n) => { const r = RIDGES.find(x => x.n === n); game = [{ r, o: Quiz.options(RIDGES, r) }, ...game.filter(g => g.r !== r)].slice(0, +$('size').value); at = 0; ask(); } };
+window.__quiz = { get game() { return game; }, poster, go: (n) => { const r = RIDGES.find(x => x.n === n); game = [{ r, o: Quiz.options(RIDGES, r) }, ...game.filter(g => g.r !== r)].slice(0, +$('size').value.split('-')[1]); at = 0; ask(); } };
 }
