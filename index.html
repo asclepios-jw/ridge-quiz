@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>능선 맞히기</title>
+<meta name="description" content="선으로만 그린 능선을 보고 어느 산인지 맞히는 퀴즈입니다.">
+<style>
+@font-face{font-family:Batang;src:url(fonts/GowunBatang-Regular.woff2) format('woff2')}
+@font-face{font-family:Body;font-weight:400;src:url(fonts/Body-Regular.woff2) format('woff2')}
+@font-face{font-family:Body;font-weight:500;src:url(fonts/Body-Medium.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0a0a0b;--ink:#f6f5f2;--soft:#a9a8a4;--line:#3a3a3c;--hit:#ff8b73;--far:#9cc8f0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 Body,'Noto Sans KR',sans-serif;word-break:keep-all;overflow-x:clip}
+#app{min-height:100%;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px max(20px,4vw) 0}
+header h1{font:400 20px/1.3 Batang,serif;margin:0}
+#count{margin:0;color:var(--soft)}
+#pic{flex:1 1 auto;display:flex;align-items:flex-end;min-height:clamp(150px,34vh,420px);margin-top:12px}
+#pic svg{display:block;width:100%;height:auto;max-height:62vh;overflow:hidden}
+#pic path{fill:none;stroke:var(--ink);stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#pic text{fill:var(--ink);font-family:Body,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#pic circle{fill:var(--ink)}
+#pic line{stroke:var(--soft);stroke-width:1;vector-effect:non-scaling-stroke}
+#pic .me{fill:var(--hit);font-weight:500}
+#pic .other{fill:var(--far);font-weight:500}
+#low{padding:clamp(16px,3vh,32px) max(20px,4vw) 20px;width:100%}
+h2{font:400 clamp(28px,4vw,46px)/1.15 Batang,serif;margin:0 0 6px}
+h2:focus{outline:none}
+#sub{margin:0 0 20px;color:var(--soft)}
+#pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+button{font:500 16px/1.2 Body,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;min-height:48px;padding:0 18px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+#pick button{font:400 clamp(18px,2vw,22px)/1.2 Batang,serif;min-height:64px}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 40px;align-items:end}
+#ans p{margin:0 0 6px;max-width:38em}
+#ans .soft{color:var(--soft)}
+#other{color:var(--far)}
+#ans p:empty{display:none}
+#mine{color:var(--ink);margin:0 0 6px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#map{width:clamp(110px,15vw,170px);height:auto;display:block}
+#map path{fill:#1f1f21;stroke:#77767a;stroke-width:.7;vector-effect:non-scaling-stroke}
+#map path.n{fill:none;stroke:#3a3a3c}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px 22px;margin:22px 0;padding:0;list-style:none}
+#list button{display:block;width:100%;padding:12px 0 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left}
+#list svg{display:block;width:100%;height:auto}
+#list path{fill:none;stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
+#list span{display:flex;justify-content:space-between;margin-top:8px}
+#list small{font:400 14px Body,sans-serif;color:var(--soft)}
+footer{padding:14px max(20px,4vw) 18px;color:var(--soft);font-size:13px;border-top:1px solid #1f1f21}
+footer p{margin:0;max-width:100ch}
+footer a{color:inherit}
+dialog{width:min(92vw,680px);max-height:90vh;overflow:auto;padding:16px;color:var(--ink);background:#151517;border:1px solid var(--line);border-radius:6px}
+dialog::backdrop{background:#000c}
+#close{display:block;margin:0 0 12px auto}
+#body p{margin:0 0 12px}
+#body img{display:block;max-width:100%;max-height:68vh;margin:auto}
+#body pre{margin:0;font:400 13px/1.5 Body,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:700px){
+ #pic{align-items:center}
+ #pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ans{gap:8px 16px}
+ .act{grid-column:1/-1}
+ .act button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ #pic.draw svg{animation:draw 1.4s ease-out both}
+ @keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
+</style>
+</head>
+<body>
+<main id="app">
+<header><h1>능선 맞히기</h1><p id="count"></p></header>
+<div id="pic"></div>
+<section id="low">
+ <div id="ask"><h2 id="q" tabindex="-1">어느 산일까요?</h2><p id="sub"></p><div id="pick"></div></div>
+ <div id="ans" hidden>
+  <div><p id="mine" role="status"></p><h2 id="name" tabindex="-1"></h2><p id="fact"></p><p id="where" class="soft"></p><p id="other"></p><p id="rest" class="soft"></p></div>
+  <svg id="map" role="img"></svg>
+  <div class="act"><button id="next" class="go"></button><button id="save">포스터 저장</button></div>
+ </div>
+ <div id="end" hidden><h2 id="score" tabindex="-1"></h2><p class="soft" id="endsay"></p><ul id="list"></ul><div class="act"><button id="again" class="go">다시 풀기</button></div></div>
+</section>
+<footer><p>능선은 지형 자료로 계산한 것으로, 가로와 세로 비율은 실제와 같습니다. 나무와 건물이 섞인 30m 간격 자료라 바위 봉우리는 실제보다 뭉툭합니다. 산 높이는 산림청 100대 명산 기준입니다. 지형 Copernicus DEM, 봉우리와 장소 위치 © OpenStreetMap contributors, 윤곽 Natural Earth. <a id="lic" href="LICENSES.txt">자료 출처와 이용 조건</a></p></footer>
+</main>
+<dialog id="box" aria-label="자세히 보기"><button id="close">닫기</button><div id="body"></div></dialog>
+<script src="ridges.js"></script>
+<script src="quiz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
