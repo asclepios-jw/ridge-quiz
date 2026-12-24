@@ -1,5 +1,5 @@
 {
-const $ = id => document.getElementById(id), N = 10, SVG = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id), SVG = 'http://www.w3.org/2000/svg';
 const HIT = '#ff8b73', INK = '#f6f5f2', BG = '#0a0a0b', SOFT = '#a9a8a4';
 let game, at, done;
 
@@ -40,7 +40,7 @@ function draw(r, open) {
 // 지도: 경도는 위도 36도에 맞춰 줄인다
 const mx = lo => (lo - 124.4) * 80.9, my = la => (38.75 - la) * 100;
 function map(r) {
-  const m = $('map'); m.setAttribute('viewBox', '0 0 445 575'); m.replaceChildren(); m.setAttribute('aria-label', `우리나라 지도에 점으로 표시한 바라본 자리, ${r.place}`);
+  const m = $('map'); m.setAttribute('viewBox', '0 0 560 575'); m.replaceChildren(); m.setAttribute('aria-label', `우리나라 지도에 점으로 표시한 바라본 자리, ${r.place}`);
   for (const [south, p] of LAND) { const q = p.map((v, i) => +(i % 2 ? my(v) : mx(v)).toFixed(1)); m.append(el('path', { d: path(q) + 'Z', class: south ? '' : 'n' })); }
   m.append(el('circle', { cx: mx(r.at[1]), cy: my(r.at[0]), r: 13, fill: HIT }));
 }
@@ -68,6 +68,7 @@ function answer(x) {
   $('name').textContent = r.n;
   $('fact').textContent = `높이 ${tall(r)}`;
   $('where').textContent = `${r.place}에서 ${r.dir}으로 ${r.d.toFixed(1)}km 떨어진 ${eul(r.pk)} 바라본 모습입니다.`;
+  $('cut').textContent = r.cut ? `이 산은 지형 자료에서 봉우리가 약 ${r.cut}m 낮게 나와 실제보다 뭉툭합니다.` : '';
   $('next').textContent = at + 1 < game.length ? '다음 문제' : '결과 보기';
   show('ans'); draw(r, true); map(r); $('name').focus({ preventScroll: true });
 }
@@ -82,7 +83,7 @@ function end() {
   }));
   $('score').focus({ preventScroll: true }); scrollTo(0, 0);
 }
-function start() { game = Quiz.round(RIDGES, Math.min(N, RIDGES.length)); at = 0; ask(); }
+function start() { game = Quiz.round(RIDGES, Math.min(+$('size').value, RIDGES.length)); at = 0; ask(); }
 
 // 포스터 (3:4)
 function poster(r) {
@@ -123,6 +124,7 @@ async function save(r) {
 }
 $('save').onclick = () => save(game[at].r);
 $('next').onclick = () => { if (++at < game.length) { ask(); $('q').focus({ preventScroll: true }); scrollTo(0, 0); } else end(); };
+$('size').onchange = () => { start(); scrollTo(0, 0); };
 $('again').onclick = () => { start(); scrollTo(0, 0); };
 $('lic').onclick = async e => {
   if (location.protocol === 'file:') return;
@@ -132,5 +134,5 @@ $('lic').onclick = async e => {
 addEventListener('keydown', e => { if (!$('ask').hidden && !$('box').open && !e.repeat && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) $('pick').children[e.key - 1].click(); });
 let width = 0; new ResizeObserver(() => { const w = $('pic').clientWidth; if (w && w !== width && game && at < game.length) { width = w; draw(game[at].r, done); $('pic').classList.remove('draw'); } }).observe($('pic'));
 start(); width = $('pic').clientWidth;
-window.__quiz = { get game() { return game; }, poster, go: (n) => { const r = RIDGES.find(x => x.n === n); game = [{ r, o: Quiz.options(RIDGES, r) }, ...game.filter(g => g.r !== r)].slice(0, N); at = 0; ask(); } };
+window.__quiz = { get game() { return game; }, poster, go: (n) => { const r = RIDGES.find(x => x.n === n); game = [{ r, o: Quiz.options(RIDGES, r) }, ...game.filter(g => g.r !== r)].slice(0, +$('size').value); at = 0; ask(); } };
 }
